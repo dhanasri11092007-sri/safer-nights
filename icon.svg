@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080f24"/>
+      <stop offset="100%" stop-color="#14244d"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background circle/square -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)"/>
+  
+  <!-- Outer glowing shield ring -->
+  <circle cx="256" cy="256" r="210" fill="none" stroke="#1e293b" stroke-width="4"/>
+  <circle cx="256" cy="256" r="190" fill="#0c1735" />
+
+  <!-- Shield Base Shape -->
+  <path d="M 256 95 
+           L 375 145 
+           C 375 270 295 365 256 405 
+           C 217 365 137 270 137 145 
+           Z" 
+        fill="url(#tealGrad)" 
+        opacity="0.95" 
+        filter="url(#glow)"/>
+
+  <!-- Inner Night Moon & Safe Road Path -->
+  <!-- Crescent Moon -->
+  <path d="M 270 160 
+           A 55 55 0 0 0 220 235 
+           A 55 55 0 0 0 295 275 
+           A 50 50 0 0 1 255 260 
+           A 48 48 0 0 1 245 205 
+           A 48 48 0 0 1 270 160 Z" 
+        fill="#f8fafc"/>
+
+  <!-- Guiding Stars -->
+  <polygon points="320,175 323,183 331,185 325,190 327,198 320,193 313,198 315,190 309,185 317,183" fill="#38bdf8"/>
+  <polygon points="185,210 187,215 192,216 188,219 189,224 185,221 181,224 182,219 178,216 183,215" fill="#38bdf8"/>
+
+  <!-- Safe Checkmark / Beacon -->
+  <circle cx="256" cy="335" r="26" fill="#080f24" stroke="#38bdf8" stroke-width="5"/>
+  <path d="M 246 335 L 253 342 L 268 327" fill="none" stroke="#2dd4bf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Safer Nights - Stay Connected On Your Way Home</title>
+  <meta name="description" content="Safer Nights helps you plan your trip home, check in with someone you trust, and find safety tips. Works offline.">
+  <meta name="theme-color" content="#080f24">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Offline Notification Banner -->
+  <aside id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
+    <div class="banner-inner">
+      <svg class="banner-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+      <span id="offline-banner-text">You are offline. Some features may not work.</span>
+      <button type="button" class="banner-close-btn" id="dismiss-banner-btn" aria-label="Close message">✕</button>
+    </div>
+  </aside>
+
+  <!-- Global Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <button type="button" class="brand-link" id="nav-brand" aria-label="Safer Nights Home">
+        <svg class="brand-logo" viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+          <path d="M16 3 L27 8 C27 18 20 25 16 28 C12 25 5 18 5 8 Z" fill="#14b8a6"/>
+          <path d="M17 9 A5 5 0 0 0 13 16 A5 5 0 0 0 19 19 A4.5 4.5 0 0 1 15 15 A4 4 0 0 1 17 9 Z" fill="#f8fafc"/>
+        </svg>
+        <span class="brand-name">Safer Nights</span>
+      </button>
+
+      <div class="header-actions">
+        <!-- Read Aloud Button for Accessibility -->
+        <button type="button" class="icon-text-btn speech-btn" id="speak-page-btn" title="Read this page out loud" aria-label="Read this page out loud">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span class="btn-text">Read Aloud</span>
+        </button>
+
+        <!-- Prominent "Need Help?" button available on every page -->
+        <button type="button" class="help-nav-btn" id="global-help-btn" aria-label="Need Help? Open emergency and safety choices">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Need Help?</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content" id="main-content" tabindex="-1">
+
+    <!-- Active Trip Quick Notification Bar (Shows if a trip is running) -->
+    <div id="active-trip-bar" class="active-trip-bar hidden" role="region" aria-label="Trip in progress">
+      <div class="active-bar-content">
+        <span class="active-pulse" aria-hidden="true"></span>
+        <div class="active-bar-text">
+          <strong>Trip in progress</strong>: Heading to <span id="bar-destination-name">Home</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-teal" id="bar-view-trip-btn">View Trip</button>
+      </div>
+    </div>
+
+    <!-- ================= PAGE 1: HOME ================= -->
+    <section id="view-home" class="page-view active" aria-labelledby="home-title">
+      <div class="hero-card">
+        <div class="hero-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Safe &amp; Offline Ready</span>
+        </div>
+
+        <h1 id="home-title" class="hero-title">Safer Nights</h1>
+        <p class="hero-tagline">“Stay connected on your way home.”</p>
+
+        <div class="card-message">
+          <p class="simple-lead">Plan your trip. Choose someone you trust. Check in when you arrive.</p>
+        </div>
+
+        <!-- Main Home Buttons -->
+        <div class="action-buttons-group">
+          <button type="button" class="btn btn-large btn-teal" id="home-plan-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Plan a Trip</span>
+          </button>
+
+          <button type="button" class="btn btn-large btn-amber" id="home-help-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Need Help?</span>
+          </button>
+        </div>
+
+        <!-- Note requirement -->
+        <div class="info-note">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <p><strong>Note:</strong> Sharing your location is your choice.</p>
+        </div>
+
+        <!-- Quick Demo Shortcuts for Hackathon Judges -->
+        <div class="demo-box">
+          <span class="demo-label">Student Hackathon Demo</span>
+          <p class="demo-subtext">You can try a sample trip right now without typing.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="home-demo-trip-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Try Sample Demo Trip</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick 3-Step Walkthrough for limited reading skills -->
+      <section class="section-card" aria-label="How Safer Nights works">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <h3>1. Plan</h3>
+            <p>Write where you are going and what time you will arrive.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <h3>2. Connect</h3>
+            <p>Choose a friend or family member you trust.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <h3>3. Check In</h3>
+            <p>Tap "I’m Safe" when you get home.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= PAGE 2: PLAN A TRIP ================= -->
+    <section id="view-plan" class="page-view" aria-labelledby="plan-title">
+      <div class="view-header">
+        <button type="button" class="back-btn" id="plan-back-btn" aria-label="Go back to Home">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back</span>
+        </button>
+        <h1 id="plan-title" class="page-title">Plan a Trip</h1>
+      </div>
+
+      <div class="form-card">
+        <p class="form-intro">Fill in this simple form. No account is needed.</p>
+
+        <!-- Form Error Alert Container -->
+        <div id="form-error-alert" class="alert-box alert-error hidden" role="alert">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="form-error-text">Please check the required fields.</span>
+        </div>
+
+        <form id="trip-form" novalidate>
+          <!-- Field 1: Starting Place -->
+          <div class="form-group">
+            <label for="trip-start" class="form-label">
+              <span class="label-icon">📍</span>
+              <span>Where are you starting?</span>
+            </label>
+            <input type="text" id="trip-start" class="form-input" placeholder="Example: School Library, Coffee Shop, Work" required autocomplete="off">
+            <p class="form-hint">Tell us where your trip begins.</p>
+          </div>
+
+          <!-- Field 2: Destination -->
+          <div class="form-group">
+            <label for="trip-destination" class="form-label">
+              <span class="label-icon">🏠</span>
+              <span>Where are you going?</span>
+            </label>
+            <input type="text" id="trip-destination" class="form-input" placeholder="Example: Home, My Apartment, Dorm" required autocomplete="off">
+            <p class="form-hint">Where you want to arrive safely.</p>
+          </div>
+
+          <!-- Field 3: Expected Arrival Time -->
+          <div class="form-group">
+            <label for="trip-arrival-time" class="form-label">
+              <span class="label-icon">⏰</span>
+              <span>What time do you expect to arrive?</span>
+            </label>
+            <input type="time" id="trip-arrival-time" class="form-input time-input" required>
+            
+            <!-- Quick Time Add Buttons -->
+            <div class="quick-chips-wrapper">
+              <span class="chip-label">Quick choices:</span>
+              <div class="quick-chips">
+                <button type="button" class="chip-btn" data-add-mins="15">+15 minutes</button>
+                <button type="button" class="chip-btn" data-add-mins="30">+30 minutes</button>
+                <button type="button" class="chip-btn" data-add-mins="45">+45 minutes</button>
+                <button type="button" class="chip-btn" data-add-mins="60">+1 hour</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Field 4: Trusted Person Name -->
+          <div class="form-group">
+            <label for="trip-trusted-name" class="form-label">
+              <span class="label-icon">👤</span>
+              <span>Who do you trust to check in with?</span>
+            </label>
+            <input type="text" id="trip-trusted-name" class="form-input" placeholder="Example: Mom, Roommate Sarah, David" required autocomplete="name">
+            <p class="form-hint">A person you can reach if needed.</p>
+          </div>
+
+          <!-- Field 5: Phone Number or Email -->
+          <div class="form-group">
+            <label for="trip-trusted-contact" class="form-label">
+              <span class="label-icon">📞</span>
+              <span>Their phone number or email</span>
+            </label>
+            <input type="text" id="trip-trusted-contact" class="form-input" placeholder="Example: 555-0199 or mom@email.com" required autocomplete="tel">
+            <p class="form-hint">Stored only on this phone for your trip.</p>
+          </div>
+
+          <!-- Field 6: Optional Location Sharing Choice -->
+          <div class="form-group toggle-group">
+            <div class="toggle-container">
+              <input type="checkbox" id="trip-share-location" class="custom-toggle">
+              <label for="trip-share-location" class="toggle-label">
+                <span class="toggle-custom-box" aria-hidden="true"></span>
+                <span class="toggle-text-main">
+                  <strong>Share my location during this trip</strong>
+                  <span class="toggle-subtext">Optional choice. You can turn this off at any time.</span>
+                </span>
+              </label>
+            </div>
+            <div id="location-status-badge" class="location-status-badge hidden">
+              <span class="dot-online"></span> GPS active on device (Demo mode: never sent to servers)
+            </div>
+          </div>
+
+          <!-- Form Buttons -->
+          <div class="form-actions">
+            <button type="submit" class="btn btn-large btn-teal" id="review-trip-submit-btn">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <span>Review Trip</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="fill-sample-btn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              <span>Fill With Sample Details</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 2b: REVIEW TRIP ================= -->
+    <section id="view-review" class="page-view" aria-labelledby="review-title">
+      <div class="view-header">
+        <button type="button" class="back-btn" id="review-back-btn" aria-label="Go back and edit trip">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Edit Trip</span>
+        </button>
+        <h1 id="review-title" class="page-title">Review Your Trip</h1>
+      </div>
+
+      <div class="review-card">
+        <p class="review-intro">Please check your trip details before starting:</p>
+
+        <div class="review-summary-list">
+          <div class="review-item">
+            <span class="review-icon">📍</span>
+            <div class="review-details">
+              <span class="review-label">Starting From</span>
+              <strong id="review-start" class="review-val">Library</strong>
+            </div>
+          </div>
+
+          <div class="review-item">
+            <span class="review-icon">🏠</span>
+            <div class="review-details">
+              <span class="review-label">Going To (Destination)</span>
+              <strong id="review-destination" class="review-val">Home</strong>
+            </div>
+          </div>
+
+          <div class="review-item">
+            <span class="review-icon">⏰</span>
+            <div class="review-details">
+              <span class="review-label">Expected Arrival Time</span>
+              <strong id="review-time" class="review-val">10:30 PM</strong>
+            </div>
+          </div>
+
+          <div class="review-item">
+            <span class="review-icon">👤</span>
+            <div class="review-details">
+              <span class="review-label">Trusted Person</span>
+              <strong id="review-person" class="review-val">Mom</strong>
+              <span id="review-contact" class="review-sub">555-0199</span>
+            </div>
+          </div>
+
+          <div class="review-item">
+            <span class="review-icon">🛰️</span>
+            <div class="review-details">
+              <span class="review-label">Location Sharing</span>
+              <strong id="review-location" class="review-val">Off</strong>
+              <span class="review-sub">You can change this anytime.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice-box">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <p>This trip will be saved on your device. You can end it or ask for more time whenever you want.</p>
+        </div>
+
+        <!-- Buttons to start or change -->
+        <div class="review-actions">
+          <button type="button" class="btn btn-large btn-teal" id="start-trip-confirmed-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Start Trip</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="review-change-btn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            <span>Change Trip Details</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 3: ACTIVE TRIP ================= -->
+    <section id="view-active" class="page-view" aria-labelledby="active-title">
+      <div class="active-trip-card">
+        <div class="active-badge-header">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="badge-text">TRIP IN PROGRESS</span>
+        </div>
+
+        <h1 id="active-title" class="active-heading">Heading Home</h1>
+
+        <!-- Countdown / Time Display -->
+        <div class="timer-display-box">
+          <div class="timer-label">EXPECTED ARRIVAL TIME</div>
+          <div id="active-arrival-time" class="timer-time">10:30 PM</div>
+          <div id="active-countdown" class="timer-countdown">Arriving in 25 minutes</div>
+        </div>
+
+        <!-- Trip Status Info Cards -->
+        <div class="active-info-grid">
+          <div class="info-tile">
+            <span class="tile-icon">🏠</span>
+            <div class="tile-content">
+              <span class="tile-label">Destination</span>
+              <strong id="active-dest-text" class="tile-val">Home</strong>
+            </div>
+          </div>
+
+          <div class="info-tile">
+            <span class="tile-icon">👤</span>
+            <div class="tile-content">
+              <span class="tile-label">Trusted Person</span>
+              <strong id="active-trusted-text" class="tile-val">Mom (555-0199)</strong>
+            </div>
+          </div>
+
+          <div class="info-tile">
+            <span class="tile-icon">🛰️</span>
+            <div class="tile-content">
+              <span class="tile-label">Location Sharing</span>
+              <strong id="active-location-text" class="tile-val">OFF</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Honest Demo Notice -->
+        <div class="demo-truth-alert" role="status">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div class="demo-truth-text">
+            <strong>Honest Demo Notice:</strong>
+            <span id="active-demo-disclaimer">This is a student hackathon demo. No real message has been sent to anyone yet.</span>
+          </div>
+        </div>
+
+        <!-- Active Trip Buttons -->
+        <div class="active-actions-list">
+          <!-- Button 1: "I'm Safe" -->
+          <button type="button" class="btn btn-large btn-teal btn-safe" id="action-safe-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>I’m Safe</span>
+          </button>
+
+          <!-- Button 2: "Give Me More Time" -->
+          <div class="time-extension-block">
+            <button type="button" class="btn btn-large btn-blue" id="action-more-time-btn">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 14 14"></polyline>
+                <path d="M16 16l4 4"></path>
+              </svg>
+              <span>Give Me More Time (+15 min)</span>
+            </button>
+            <div class="quick-add-pills">
+              <button type="button" class="pill-btn" data-add="10">+10 min</button>
+              <button type="button" class="pill-btn" data-add="20">+20 min</button>
+              <button type="button" class="pill-btn" data-add="30">+30 min</button>
+            </div>
+          </div>
+
+          <!-- Button 3: "Stop / Start Sharing Location" -->
+          <button type="button" class="btn btn-secondary" id="action-toggle-location-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+            </svg>
+            <span id="toggle-loc-btn-text">Stop Sharing Location</span>
+          </button>
+
+          <!-- Button 4: "End Trip" -->
+          <button type="button" class="btn btn-outline-danger" id="action-end-trip-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            </svg>
+            <span>End Trip</span>
+          </button>
+        </div>
+
+        <!-- Optional: Real Device Text Launcher -->
+        <div class="optional-sms-card">
+          <h3>Want to send a real text message?</h3>
+          <p>Tap below to open your phone’s text app with your trip info ready to send:</p>
+          <a href="#" id="send-real-sms-link" class="btn btn-sm btn-secondary text-launch-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Open Text App on My Phone</span>
+          </a>
+          <p class="tiny-note">Sending texts requires cell signal.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 4: NEED HELP? ================= -->
+    <section id="view-help" class="page-view" aria-labelledby="help-title">
+      <div class="view-header">
+        <button type="button" class="back-btn" id="help-back-btn" aria-label="Go back">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back</span>
+        </button>
+        <h1 id="help-title" class="page-title">Need Help?</h1>
+      </div>
+
+      <div class="help-card">
+        <!-- Honest Disclaimer -->
+        <div class="important-warning-card" role="alert">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <div>
+            <h3>Important Notice</h3>
+            <p><strong>This website cannot call for help by itself.</strong></p>
+            <p>You must use your phone or ask someone nearby to call. Making calls or sending messages needs a phone signal.</p>
+          </div>
+        </div>
+
+        <h2 class="choices-title">Choose What You Want to Do:</h2>
+
+        <!-- Choice 1: Call Emergency Services -->
+        <div class="help-choice-card emergency-choice">
+          <div class="choice-header">
+            <div class="choice-icon-wrap red-pulse">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>1. Call Emergency Services</h3>
+              <p>For immediate police, medical, or fire emergencies.</p>
+            </div>
+          </div>
+
+          <!-- Emergency Number Selection / Display -->
+          <div class="emergency-number-display">
+            <span class="number-tag">Emergency Number:</span>
+            <span class="number-value" id="current-emergency-number">[LOCAL EMERGENCY NUMBER]</span>
+          </div>
+
+          <!-- Quick Selector for Hackathon Demo testing in any country -->
+          <div class="local-number-selector">
+            <label for="emergency-select">Select your local emergency number:</label>
+            <select id="emergency-select" class="form-select">
+              <option value="[LOCAL EMERGENCY NUMBER]" selected>[LOCAL EMERGENCY NUMBER] (Default)</option>
+              <option value="911">911 (United States &amp; Canada)</option>
+              <option value="999">999 (United Kingdom)</option>
+              <option value="112">112 (Europe, India &amp; Worldwide GSM)</option>
+              <option value="000">000 (Australia)</option>
+              <option value="111">111 (New Zealand)</option>
+            </select>
+          </div>
+
+          <a href="tel:[LOCAL EMERGENCY NUMBER]" class="btn btn-large btn-danger" id="call-emergency-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span id="call-emergency-btn-text">Call Emergency Services</span>
+          </a>
+          <p class="phone-tip">This opens your phone’s dialer with the number ready to call.</p>
+        </div>
+
+        <!-- Choice 2: Contact My Trusted Person -->
+        <div class="help-choice-card">
+          <div class="choice-header">
+            <div class="choice-icon-wrap teal-bg">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>2. Contact My Trusted Person</h3>
+              <p>Reach out directly to your saved contact.</p>
+            </div>
+          </div>
+
+          <div id="trusted-person-status-box" class="trusted-display-box">
+            <p><strong>Saved Person:</strong> <span id="help-trusted-name">Mom</span> (<span id="help-trusted-contact">555-0199</span>)</p>
+          </div>
+
+          <div class="two-btn-row">
+            <a href="tel:555-0199" class="btn btn-teal" id="help-call-trusted-btn">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <span>Call Trusted Person</span>
+            </a>
+
+            <a href="sms:555-0199" class="btn btn-blue" id="help-text-trusted-btn">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>Text Trusted Person</span>
+            </a>
+          </div>
+          <p class="phone-tip">Calls and text messages need a cellular phone signal.</p>
+        </div>
+
+        <!-- Choice 3: Read Safety Tips -->
+        <div class="help-choice-card">
+          <div class="choice-header">
+            <div class="choice-icon-wrap blue-bg">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </div>
+            <div>
+              <h3>3. Read Safety Tips</h3>
+              <p>Simple advice you can follow right now, even offline.</p>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-secondary" id="help-goto-tips-btn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span>Read Safety Tips</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 5: SAFETY TIPS ================= -->
+    <section id="view-tips" class="page-view" aria-labelledby="tips-title">
+      <div class="view-header">
+        <button type="button" class="back-btn" id="tips-back-btn" aria-label="Go back to Home">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back</span>
+        </button>
+        <h1 id="tips-title" class="page-title">Safety Tips</h1>
+      </div>
+
+      <div class="tips-container">
+        <p class="tips-intro">Simple advice to keep in mind when traveling at night. These tips work completely offline.</p>
+
+        <!-- Tip 1 -->
+        <div class="tip-card">
+          <div class="tip-badge">Tip 1</div>
+          <div class="tip-body">
+            <div class="tip-icon-box">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Go to a place with other people if you can.</h3>
+              <p>Walk toward well-lit streets, busy stores, restaurants, or open shops. Staying around other people makes you safer.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tip 2 -->
+        <div class="tip-card">
+          <div class="tip-badge">Tip 2</div>
+          <div class="tip-body">
+            <div class="tip-icon-box">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Call or message someone you trust.</h3>
+              <p>Tell them where you are walking. You can stay on a call with them or send updates until you get inside safely.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tip 3 -->
+        <div class="tip-card alert-tip-card">
+          <div class="tip-badge danger-badge">Tip 3</div>
+          <div class="tip-body">
+            <div class="tip-icon-box red-icon">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </div>
+            <div>
+              <h3>If you are in immediate danger, contact local emergency services.</h3>
+              <p>Do not wait. Call emergency services right away from your phone or ask anyone near you for help.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tip 4 / Essential Disclaimer -->
+        <div class="tip-card disclaimer-tip-card">
+          <div class="tip-badge blue-badge">Notice</div>
+          <div class="tip-body">
+            <div class="tip-icon-box">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </div>
+            <div>
+              <h3>This website cannot replace help from real people or emergency services.</h3>
+              <p>Safer Nights is a planning guide. It does not monitor you in real time and cannot send help on its own.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tips-actions">
+          <button type="button" class="btn btn-teal" id="tips-need-help-btn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Open “Need Help?” Choices</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 6: PRIVACY ================= -->
+    <section id="view-privacy" class="page-view" aria-labelledby="privacy-title">
+      <div class="view-header">
+        <button type="button" class="back-btn" id="privacy-back-btn" aria-label="Go back to Home">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back</span>
+        </button>
+        <h1 id="privacy-title" class="page-title">Your Privacy</h1>
+      </div>
+
+      <div class="privacy-card">
+        <p class="privacy-intro">We respect your privacy. Everything is clear and simple:</p>
+
+        <div class="privacy-points-list">
+          <!-- Point 1 -->
+          <div class="privacy-item">
+            <span class="privacy-icon">🛰️</span>
+            <div>
+              <h3>Sharing location is optional.</h3>
+              <p>You choose if you want location turned on or off. You can change your mind at any moment.</p>
+            </div>
+          </div>
+
+          <!-- Point 2 -->
+          <div class="privacy-item">
+            <span class="privacy-icon">🤝</span>
+            <div>
+              <h3>The user chooses who to share trip details with.</h3>
+              <p>You decide which trusted person gets your trip details. No one else has access.</p>
+            </div>
+          </div>
+
+          <!-- Point 3 -->
+          <div class="privacy-item">
+            <span class="privacy-icon">🛑</span>
+            <div>
+              <h3>The user can stop sharing or end the trip.</h3>
+              <p>Tap "Stop Sharing Location" or "End Trip" anytime to wipe active trip details.</p>
+            </div>
+          </div>
+
+          <!-- Point 4 -->
+          <div class="privacy-item">
+            <span class="privacy-icon">💾</span>
+            <div>
+              <h3>The demo uses sample information stored on the device.</h3>
+              <p>All data stays safely inside your web browser. No accounts or internet passwords are required.</p>
+            </div>
+          </div>
+
+          <!-- Point 5 -->
+          <div class="privacy-item">
+            <span class="privacy-icon">🔒</span>
+            <div>
+              <h3>Do not show personal details to the public.</h3>
+              <p>Your name, destination, and trusted contact details are never shown to the public or uploaded online.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local storage wipe action -->
+        <div class="clear-data-box">
+          <p>Want to delete all stored trip details from this device?</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="clear-local-data-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Delete Stored Trip Data</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar (Mobile & Desktop) -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button type="button" class="nav-item active" data-target="view-home" id="nav-btn-home">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Home</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="view-plan" id="nav-btn-plan">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <span id="nav-trip-label">Plan Trip</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="view-tips" id="nav-btn-tips">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+      </svg>
+      <span>Safety Tips</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="view-privacy" id="nav-btn-privacy">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span>Privacy</span>
+    </button>
+
+    <button type="button" class="nav-item nav-help-highlight" data-target="view-help" id="nav-btn-help">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>Need Help?</span>
+    </button>
+  </nav>
+
+  <!-- Modal / Dialog: Check-in "I'm Safe" Confirmation -->
+  <div id="safe-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="safe-modal-title">
+    <div class="modal-card">
+      <div class="modal-icon-header safe-icon">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+      <h2 id="safe-modal-title" class="modal-title">You Checked In Safe!</h2>
+      <p class="modal-text">Great job! You have marked yourself safe at your destination.</p>
+
+      <div class="modal-demo-notice">
+        <strong>Demo Notice:</strong>
+        <p>This is a student prototype. No message was sent automatically across the internet.</p>
+      </div>
+
+      <div class="modal-actions">
+        <a href="#" id="modal-sms-btn" class="btn btn-teal">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Send Real Text to Trusted Person</span>
+        </a>
+
+        <button type="button" class="btn btn-secondary" id="modal-end-safe-trip-btn">
+          <span>End Trip &amp; Return Home</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
